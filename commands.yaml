@@ -1,0 +1,40 @@
+# ── Event-Driven Command Configuration ──────────────────────────────────────
+#
+# Define shell commands to execute when GitHub webhook events are received.
+#
+# Available variables (Mustache-style {{variable}}):
+#   {{event}}            - Event name (e.g. "installation")
+#   {{action}}           - Event action (e.g. "created")
+#   {{sender}}           - User who triggered the event
+#   {{owner}}            - Repository owner / organization
+#   {{repo_name}}        - Repository name
+#   {{repo_full_name}}   - Full repository name (owner/repo)
+#   {{repo_id}}          - Numeric repository ID
+#   {{repo_url}}         - Repository URL (e.g. https://github.com/owner/repo)
+#   {{installation_id}}  - GitHub App installation ID
+#   {{default_branch}}   - Default branch name
+#
+# All variables are also passed as WEBHOOK_* environment variables
+# (e.g. WEBHOOK_OWNER, WEBHOOK_REPO_NAME) to child processes.
+#
+# Multi-repo events (installation.created, installation_repositories.added):
+#   Commands run once per repository.
+#
+# Timeout: default 30s, override per command with `timeout` (in seconds).
+
+events:
+  # onboard projects on the GH APP installation
+  installation_repositories.added:
+    commands:
+      - name: "Onboard the project and associate it with Scanners"
+        run: |
+          kdt create project \
+            --repo-id "{{repo_id}}" \
+            --alm-tool github \
+            --product-name "{{repo_full_name}}" \
+            --insecure || true
+
+          kdt scan -p {{repo_full_name}} -t sonarqube \ 
+           --branch {{default_branch}} \ 
+           --params=project_name:"{{repo_name}}" \
+           --params=branch_must_match:false

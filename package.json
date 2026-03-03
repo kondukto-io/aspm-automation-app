@@ -1,0 +1,20 @@
+{
+  "name": "devsecops-workflow-installer",
+  "version": "2.1.0",
+  "description": "GitHub App that executes configurable commands in response to webhook events. Supports GitHub.com and GitHub Enterprise Server.",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "docker:build": "docker build -t devsecops-workflow-installer .",
+    "docker:run": "docker run --env-file .env -v $(pwd)/private-key.pem:/app/private-key.pem:ro -p 3000:3000 devsecops-workflow-installer"
+  },
+  "dependencies": {
+    "dotenv": "^16.3.1",
+    "js-yaml": "^4.1.0",
+    "octokit": "^4.1.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
